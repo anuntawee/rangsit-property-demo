@@ -58,6 +58,7 @@ create table if not exists public.properties (
   amenities text[] not null default '{}',
   description text not null default '',
   images text[] not null default '{}',
+  commission_share_pct numeric(5,2) not null default 20 check (commission_share_pct >= 0 and commission_share_pct <= 100),
   views integer not null default 0,
   line_clicks integer not null default 0,
   created_at timestamptz not null default now(),
@@ -126,9 +127,16 @@ create table if not exists public.lead_logs (
   contact text,
   note text,
   rent_snapshot integer not null default 0,
+  commission_share_pct numeric(5,2) not null default 20 check (commission_share_pct >= 0 and commission_share_pct <= 100),
   status text not null default 'NEW' check (status in ('NEW', 'CONTACTED', 'SCHEDULED', 'CLOSED', 'CANCELLED')),
   created_at timestamptz not null default now()
 );
+
+-- Safe migration if tables already existed before commission_share_pct was added
+alter table public.properties
+  add column if not exists commission_share_pct numeric(5,2) not null default 20;
+alter table public.lead_logs
+  add column if not exists commission_share_pct numeric(5,2) not null default 20;
 
 create index if not exists idx_lead_logs_created_at on public.lead_logs (created_at desc);
 create index if not exists idx_lead_logs_status on public.lead_logs (status);
@@ -187,8 +195,10 @@ as $$
 declare
   v_code text;
   v_price integer;
+  v_share_pct numeric(5,2);
 begin
-  select code, price into v_code, v_price
+  select code, price, coalesce(commission_share_pct, 20)
+  into v_code, v_price, v_share_pct
   from public.properties
   where id = p_property_id and status <> 'HIDDEN';
 
@@ -207,6 +217,7 @@ begin
     request_type,
     note,
     rent_snapshot,
+    commission_share_pct,
     status
   )
   values (
@@ -216,6 +227,7 @@ begin
     'LINE_CLICK',
     'กดทัก LINE จากหน้าเว็บไซต์',
     v_price,
+    v_share_pct,
     'NEW'
   )
   on conflict (ref_code) do nothing;

@@ -45,7 +45,7 @@ function showView(name) {
 function applyConfigLabels() {
   document.getElementById('brandShort').textContent = CONFIG.BRAND_SHORT;
   const pct = Math.round(CONFIG.COMMISSION_SHARE_RATE * 100);
-  document.getElementById('shareRateBadge').textContent = `ส่วนแบ่ง: ${pct}%`;
+  document.getElementById('shareRateBadge').textContent = `ค่าเริ่มต้น: ${pct}%`;
 }
 
 // ==================== AUTH FLOW ====================
@@ -123,14 +123,21 @@ function enterDemoAdmin() {
   demoMode = true;
   document.getElementById('adminUserLabel').textContent = 'โหมดตัวอย่าง (Demo Preview)';
   document.getElementById('adminDemoBanner').classList.remove('hidden');
-  properties = SAMPLE_PROPERTIES.map((p) => ({ ...p }));
+  properties = SAMPLE_PROPERTIES.map((p) => ({
+    commission_share_pct: Math.round(CONFIG.COMMISSION_SHARE_RATE * 100),
+    ...p,
+  }));
   leadLogs = [
-    { id: 1, ref_code: '#W8842', property_code: 'TU-104', request_type: 'LINE_CLICK', note: 'กดทัก LINE จากหน้าเว็บไซต์', rent_snapshot: 8500, status: 'CONTACTED', created_at: new Date().toISOString() },
-    { id: 2, ref_code: '#W8839', property_code: 'BU-208', request_type: 'LINE_CLICK', note: 'นัดดูห้องวันเสาร์ 14:00 น.', rent_snapshot: 11500, status: 'SCHEDULED', created_at: new Date().toISOString() },
-    { id: 3, ref_code: '#W8817', property_code: 'BU-199', request_type: 'LINE_CLICK', note: 'ปิดสัญญาเช่า 1 ปีเรียบร้อย', rent_snapshot: 9000, status: 'CLOSED', created_at: new Date().toISOString() },
+    { id: 1, ref_code: '#W8842', property_code: 'TU-104', request_type: 'LINE_CLICK', note: 'กดทัก LINE จากหน้าเว็บไซต์', rent_snapshot: 8500, commission_share_pct: 20, status: 'CONTACTED', created_at: new Date().toISOString() },
+    { id: 2, ref_code: '#W8839', property_code: 'BU-208', request_type: 'LINE_CLICK', note: 'นัดดูห้องวันเสาร์ 14:00 น.', rent_snapshot: 11500, commission_share_pct: 15, status: 'SCHEDULED', created_at: new Date().toISOString() },
+    { id: 3, ref_code: '#W8817', property_code: 'BU-199', request_type: 'LINE_CLICK', note: 'ปิดสัญญาเช่า 1 ปีเรียบร้อย', rent_snapshot: 9000, commission_share_pct: 25, status: 'CLOSED', created_at: new Date().toISOString() },
   ];
   showView('dashboardView');
   renderAdmin();
+}
+
+function getDefaultSharePct() {
+  return Math.round(CONFIG.COMMISSION_SHARE_RATE * 100);
 }
 
 // ==================== DATA FETCH ====================
@@ -162,14 +169,17 @@ async function refreshAllData() {
 
 // ==================== RENDER DASHBOARD ====================
 function renderAdmin() {
+  const defaultPct = getDefaultSharePct();
   const total = properties.length;
   const avail = properties.filter((p) => p.status === 'AVAILABLE').length;
   const totalClicks = properties.reduce((s, p) => s + Number(p.line_clicks || 0), 0);
   const closedShare = leadLogs
     .filter((l) => l.status === 'CLOSED')
-    .reduce((s, l) => s + Math.round(Number(l.rent_snapshot || 0) * CONFIG.COMMISSION_SHARE_RATE), 0);
+    .reduce((s, l) => {
+      const pct = l.commission_share_pct ?? defaultPct;
+      return s + Math.round(Number(l.rent_snapshot || 0) * (Number(pct) / 100));
+    }, 0);
 
-  const pct = Math.round(CONFIG.COMMISSION_SHARE_RATE * 100);
   document.getElementById('adminKpis').innerHTML = `
     <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 shadow-sm">
       <div class="text-xs text-[var(--muted-foreground)]">ทรัพย์ทั้งหมด</div>
@@ -184,7 +194,7 @@ function renderAdmin() {
       <div class="text-2xl font-bold mt-1 text-[var(--primary)] tabular-nums">${totalClicks}</div>
     </div>
     <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 shadow-sm">
-      <div class="text-xs text-[var(--muted-foreground)]">ส่วนแบ่งปิดเคส (${pct}%)</div>
+      <div class="text-xs text-[var(--muted-foreground)]">ส่วนแบ่งปิดเคสรวม</div>
       <div class="text-2xl font-bold mt-1 tabular-nums">${formatMoney(closedShare)} ฿</div>
     </div>
   `;
@@ -196,12 +206,13 @@ function renderAdmin() {
     tbody.innerHTML = properties
       .map((p) => {
         const photoCount = Array.isArray(p.images) ? p.images.filter(Boolean).length : 0;
+        const sharePct = p.commission_share_pct ?? defaultPct;
         return `
           <tr class="hover:bg-[var(--background)]/70">
             <td class="px-4 py-3 font-mono font-semibold whitespace-nowrap">${escapeHtml(p.code)}</td>
             <td class="px-4 py-3 min-w-[200px]">
               <div class="font-medium">${escapeHtml(p.title)}</div>
-              <div class="text-[var(--muted-foreground)]">${escapeHtml(TYPE_LABELS[p.type] || p.type)} • ${photoCount} รูป • ดู ${p.views || 0} ครั้ง</div>
+              <div class="text-[var(--muted-foreground)]">${escapeHtml(TYPE_LABELS[p.type] || p.type)} • ${photoCount} รูป • ดู ${p.views || 0} ครั้ง • <span class="text-[var(--primary)] font-medium">ส่วนแบ่ง ${escapeHtml(sharePct)}%</span></div>
             </td>
             <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(ZONE_LABELS[p.zone] || p.zone)}</td>
             <td class="px-4 py-3 whitespace-nowrap tabular-nums font-medium">${formatMoney(p.price)} ฿</td>
@@ -243,8 +254,9 @@ function renderAdmin() {
       .map((l) => {
         const typeLabel = REQUEST_TYPE_LABELS[l.request_type] || l.request_type;
         const contactInfo = [l.customer_name, l.contact].filter(Boolean).join(' • ');
+        const sharePct = l.commission_share_pct ?? defaultPct;
         const shareAmt = l.status === 'CLOSED' && Number(l.rent_snapshot) > 0
-          ? Math.round(Number(l.rent_snapshot) * CONFIG.COMMISSION_SHARE_RATE)
+          ? Math.round(Number(l.rent_snapshot) * (Number(sharePct) / 100))
           : 0;
         return `
           <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -253,12 +265,18 @@ function renderAdmin() {
               <div class="min-w-0">
                 <div class="font-medium">${escapeHtml(l.property_code)} — ${escapeHtml(typeLabel)} ${contactInfo ? `(${escapeHtml(contactInfo)})` : ''}</div>
                 <div class="text-[var(--muted-foreground)]">
-                  ${escapeHtml(formatThaiDateTime(l.created_at))} ${l.note ? `• ${escapeHtml(l.note)}` : ''}
+                  ${escapeHtml(formatThaiDateTime(l.created_at))} ${l.rent_snapshot > 0 ? `• ค่าเช่า ${formatMoney(l.rent_snapshot)} ฿` : ''} ${l.note ? `• ${escapeHtml(l.note)}` : ''}
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              ${shareAmt > 0 ? `<span class="font-semibold text-emerald-600">ส่วนแบ่ง ~${formatMoney(shareAmt)} ฿</span>` : ''}
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${shareAmt > 0 ? `<span class="font-semibold text-emerald-600 tabular-nums">~${formatMoney(shareAmt)} ฿</span>` : ''}
+              <label class="inline-flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs" title="ปรับ % ส่วนแบ่งเฉพาะเคสนี้">
+                <input type="number" step="0.5" min="0" max="100" value="${escapeHtml(sharePct)}"
+                  data-lead-share="${l.id}"
+                  class="w-12 bg-transparent text-right font-semibold tabular-nums focus:outline-none" />
+                <span class="text-[var(--muted-foreground)]">%</span>
+              </label>
               <select data-lead-status="${l.id}"
                 class="px-2.5 py-1 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
                 <option value="NEW" ${l.status === 'NEW' ? 'selected' : ''}>ลูกค้าใหม่</option>
@@ -273,6 +291,9 @@ function renderAdmin() {
       })
       .join('');
 
+    logList.querySelectorAll('[data-lead-share]').forEach((input) => {
+      input.addEventListener('change', () => handleLeadShareChange(Number(input.dataset.leadShare), input.value));
+    });
     logList.querySelectorAll('[data-lead-status]').forEach((sel) => {
       sel.addEventListener('change', () => handleLeadStatusChange(Number(sel.dataset.leadStatus), sel.value));
     });
@@ -284,6 +305,7 @@ function openAddForm() {
   const form = document.getElementById('propertyForm');
   form.reset();
   form.elements.id.value = '';
+  form.elements.commission_share_pct.value = getDefaultSharePct();
   document.getElementById('propertyFormTitle').textContent = 'ลงประกาศทรัพย์ใหม่';
   currentFormImages = [];
   pendingRemovalUrls = [];
@@ -303,6 +325,7 @@ function openEditForm(id) {
   form.elements.type.value = p.type || 'CONDO';
   form.elements.status.value = p.status || 'AVAILABLE';
   form.elements.price.value = p.price || 0;
+  form.elements.commission_share_pct.value = p.commission_share_pct ?? getDefaultSharePct();
   form.elements.deposit_months.value = p.deposit_months ?? 2;
   form.elements.advance_months.value = p.advance_months ?? 1;
   form.elements.water_rate.value = p.water_rate || '';
@@ -431,6 +454,7 @@ async function handleSaveProperty(e) {
     type: String(fd.get('type') || 'CONDO'),
     status: String(fd.get('status') || 'AVAILABLE'),
     price: Number(fd.get('price') || 0),
+    commission_share_pct: Math.min(100, Math.max(0, Number(fd.get('commission_share_pct') ?? getDefaultSharePct()))),
     deposit_months: Number(fd.get('deposit_months') || 2),
     advance_months: Number(fd.get('advance_months') || 1),
     water_rate: String(fd.get('water_rate') || 'ตามนิติบุคคล').trim(),
@@ -554,6 +578,34 @@ async function handleLeadStatusChange(id, newStatus) {
     showToast('อัปเดตไม่สำเร็จ', error.message);
   } else {
     showToast(`อัปเดต ${l.ref_code}`, 'บันทึกสถานะเรียบร้อยแล้ว');
+  }
+}
+
+async function handleLeadShareChange(id, rawValue) {
+  const l = leadLogs.find((x) => Number(x.id) === Number(id));
+  if (!l) return;
+  const parsed = Number(rawValue);
+  if (Number.isNaN(parsed)) return;
+  const clamped = Math.min(100, Math.max(0, parsed));
+  const old = l.commission_share_pct;
+  l.commission_share_pct = clamped;
+  renderAdmin();
+
+  if (demoMode || !supabase) {
+    showToast(`ปรับส่วนแบ่ง ${l.ref_code} (Demo)`, `ตั้งค่าเป็น ${clamped}% แล้ว`);
+    return;
+  }
+
+  const { error } = await supabase
+    .from('lead_logs')
+    .update({ commission_share_pct: clamped })
+    .eq('id', id);
+  if (error) {
+    l.commission_share_pct = old;
+    renderAdmin();
+    showToast('บันทึก % ไม่สำเร็จ', error.message);
+  } else {
+    showToast(`บันทึกส่วนแบ่ง ${l.ref_code}`, `เปลี่ยนเป็น ${clamped}% เรียบร้อย`);
   }
 }
 
