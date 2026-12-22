@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>หลังบ้านนายหน้า — RangsitStay Admin</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='sans-serif' font-size='26' font-weight='700' fill='white'%3ERS%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="brandShort" class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+          RS
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-base leading-tight truncate">หลังบ้านนายหน้า (Admin)</div>
+          <div id="adminUserLabel" class="text-xs text-[var(--muted-foreground)] truncate">จัดการห้องเช่า &amp; ติดตาม Ref Code</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="../" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition">
+          ← กลับหน้าลูกค้า
+        </a>
+        <button id="signOutBtn" type="button"
+          class="hidden px-3 py-1.5 rounded-lg text-xs font-medium border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition cursor-pointer">
+          ออกจากระบบ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-5">
+    <!-- Loading State -->
+    <section id="loadingState" class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-10 text-center text-sm text-[var(--muted-foreground)] shadow-sm">
+      กำลังตรวจสอบสิทธิ์การเข้าใช้งาน...
+    </section>
+
+    <!-- Login View -->
+    <section id="loginView" class="hidden max-w-md mx-auto mt-6 rounded-2xl bg-[var(--card)] border border-[var(--border)] p-6 space-y-5 shadow-sm">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold">เข้าสู่ระบบนายหน้า</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          อนุญาตเฉพาะอีเมล <strong>Gmail</strong> ที่ลงทะเบียนไว้ในระบบ (<code>admin_users</code>) เท่านั้น
+        </p>
+      </div>
+
+      <div id="notConfiguredBox" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-800 space-y-2">
+        <div class="font-bold">ยังไม่ได้เชื่อม Supabase</div>
+        <p>กรุณาใส่ <code>SUPABASE_URL</code> และ <code>SUPABASE_ANON_KEY</code> ใน <code>js/config.js</code> เพื่อเปิดใช้การล็อกอิน Google จริงและบันทึกข้อมูลถาวร (ดูขั้นตอนใน <code>SUPABASE_SETUP.md</code>)</p>
+      </div>
+
+      <button id="googleSignInBtn" type="button"
+        class="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-white hover:bg-slate-50 transition flex items-center justify-center gap-2.5 text-sm font-semibold text-slate-800 shadow-sm cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        เข้าสู่ระบบด้วย Google (Gmail)
+      </button>
+
+      <div id="demoPreviewAction" class="hidden pt-2 border-t border-[var(--card-border)] text-center space-y-2">
+        <div class="text-xs text-[var(--muted-foreground)]">หรือทดลองกดดูหน้าจัดการหลังบ้านก่อนเชื่อมฐานข้อมูล</div>
+        <button id="enterDemoAdminBtn" type="button"
+          class="w-full px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition cursor-pointer">
+          เข้าดูโหมดตัวอย่าง (Demo Preview)
+        </button>
+      </div>
+    </section>
+
+    <!-- Access Denied View -->
+    <section id="deniedView" class="hidden max-w-md mx-auto mt-6 rounded-2xl bg-[var(--card)] border border-rose-200 p-6 text-center space-y-3 shadow-sm">
+      <div class="text-3xl">🚫</div>
+      <h2 class="text-lg font-bold text-rose-700">ไม่มีสิทธิ์เข้าถึงหน้านี้</h2>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        บัญชี <strong id="deniedEmailText" class="text-[var(--foreground)]"></strong> ยังไม่ได้รับอนุญาตในตาราง <code>admin_users</code> บน Supabase
+      </p>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        กรุณาแจ้งผู้ดูแลระบบให้เพิ่มอีเมลนี้ก่อนเข้าใช้งาน
+      </p>
+      <button id="deniedSignOutBtn" type="button"
+        class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer">
+        ออกจากระบบ / เปลี่ยนบัญชี Gmail
+      </button>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboardView" class="hidden space-y-5">
+      <div id="adminDemoBanner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs text-amber-800">
+        <strong>โหมดตัวอย่าง (Demo Preview):</strong> การเพิ่มห้อง เปลี่ยนสถานะ และอัปโหลดรูปในโหมดนี้จะยังไม่บันทึกลงฐานข้อมูลจริง
+      </div>
+
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
+        <div>
+          <h1 class="text-lg font-bold">ภาพรวมระบบนายหน้า</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            เพิ่ม/แก้ไขห้อง อัปโหลดรูปจริงจากมือถือ สลับสถานะ และอัปเดตสถานะ Lead เพื่อคิดส่วนแบ่ง
+          </p>
+        </div>
+        <button id="openAddPropertyBtn" type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shrink-0 shadow-sm">
+          + เพิ่มห้อง / บ้านใหม่
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="adminKpis"></div>
+
+      <!-- Add / Edit Property Form -->
+      <div id="propertyFormBox" class="hidden rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="propertyFormTitle" class="text-sm font-bold">ลงประกาศทรัพย์ใหม่</h2>
+          <button id="closeFormBtn" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">ปิด</button>
+        </div>
+
+        <form id="propertyForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+          <input type="hidden" name="id" />
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">รหัสทรัพย์ *</label>
+            <input name="code" required placeholder="เช่น TU-109, BKK-320"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ชื่อประกาศ *</label>
+            <input name="title" required placeholder="เช่น คอนโดพร้อมเข้าอยู่ เฟอร์ครบ ใกล้ประตูเชียงราก"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">โซน</label>
+            <select name="zone" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="TU">ม.ธรรมศาสตร์ รังสิต (TU)</option>
+              <option value="BU">ม.กรุงเทพ (BU)</option>
+              <option value="BKK">บ้านกรุงเทพฯ</option>
+              <option value="METRO">บ้านปริมณฑล</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ประเภท</label>
+            <select name="type" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="CONDO">คอนโด</option>
+              <option value="DORM">หอพัก</option>
+              <option value="HOUSE">บ้านเดี่ยว / บ้านแฝด</option>
+              <option value="TOWNHOME">ทาวน์โฮม</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">สถานะ</label>
+            <select name="status" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="AVAILABLE">พร้อมเข้าอยู่</option>
+              <option value="RESERVED">ติดจอง</option>
+              <option value="RENTED">ปล่อยเช่าแล้ว</option>
+              <option value="HIDDEN">ซ่อนจากหน้าเว็บ</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ค่าเช่า / เดือน (บาท) *</label>
+            <input name="price" type="number" min="0" required placeholder="9500"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">เงินประกัน (เดือน)</label>
+            <input name="deposit_months" type="number" step="0.5" min="0" value="2"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ล่วงหน้า (เดือน)</label>
+            <input name="advance_months" type="number" step="0.5" min="0" value="1"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ค่าน้ำ</label>
+            <input name="water_rate" value="ตามนิติบุคคล"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ค่าไฟ</label>
+            <input name="electric_rate" value="ตามการไฟฟ้า"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ขนาดพื้นที่ (ตร.ม.)</label>
+            <input name="area" type="number" step="0.5" min="1" value="28"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ห้องนอน</label>
+            <input name="bedrooms" type="number" min="0" value="1"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ห้องน้ำ</label>
+            <input name="bathrooms" type="number" min="0" value="1"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ชั้น / จำนวนชั้น</label>
+            <input name="floor" type="number" min="1" value="1"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ทำเล / ระยะทางจุดสำคัญ</label>
+            <input name="distance" placeholder="เช่น ห่าง ม.ธรรมศาสตร์ 500 ม. / ใกล้ BTS อุดมสุข"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">วันพร้อมเข้าอยู่</label>
+            <input name="available_from" value="ว่างพร้อมเข้าอยู่ทันที"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">สิ่งอำนวยความสะดวก (คั่นด้วยลูกน้ำ)</label>
+            <input name="amenities" placeholder="แอร์, เครื่องซักผ้า, ตู้เย็น, ที่จอดรถ, Wi-Fi"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">รายละเอียดเพิ่มเติม</label>
+            <textarea name="description" rows="3" placeholder="อธิบายจุดเด่นของห้อง/บ้าน การเดินทาง และเงื่อนไขสัญญา"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></textarea>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex items-center gap-2">
+            <label class="flex items-center gap-2 text-xs cursor-pointer select-none">
+              <input name="pet_friendly" type="checkbox" class="accent-[var(--primary)] w-4 h-4" />
+              <span>เลี้ยงสัตว์ได้</span>
+            </label>
+          </div>
+
+          <!-- Real Photo Uploader -->
+          <div class="sm:col-span-2 lg:col-span-3 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold">รูปภาพห้อง/บ้าน (รองรับถ่าย/เลือกจากมือถือ)</div>
+                <div class="text-xs text-[var(--muted-foreground)]">ระบบจะย่อขนาดเป็น WebP อัตโนมัติก่อนอัปโหลดขึ้น Supabase Storage — รูปแรกจะถูกใช้เป็นรูปปก</div>
+              </div>
+              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90 transition">
+                <span>+ เลือกรูปภาพ</span>
+                <input id="imageFileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
+              </label>
+            </div>
+            <div id="uploadStatusText" class="hidden text-xs text-[var(--primary)]"></div>
+            <div id="imagePreviewGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2.5"></div>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+            <button id="cancelFormBtn" type="button" class="px-4 py-2 rounded-lg text-xs border border-[var(--border)] cursor-pointer">ยกเลิก</button>
+            <button id="savePropertyBtn" type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              บันทึกประกาศ
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Property Management Table -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold">จัดการรายการทรัพย์</h2>
+          <button id="refreshAdminBtn" type="button" class="text-xs text-[var(--link)] hover:underline cursor-pointer">รีเฟรชข้อมูล</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[var(--background)] text-[var(--muted-foreground)] border-b border-[var(--card-border)]">
+              <tr>
+                <th class="px-4 py-2.5 font-medium">รหัส</th>
+                <th class="px-4 py-2.5 font-medium">ชื่อประกาศ</th>
+                <th class="px-4 py-2.5 font-medium">โซน</th>
+                <th class="px-4 py-2.5 font-medium">ราคา/เดือน</th>
+                <th class="px-4 py-2.5 font-medium">สถานะ</th>
+                <th class="px-4 py-2.5 font-medium text-right">LINE</th>
+                <th class="px-4 py-2.5 font-medium text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Lead & Ref Code Log -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">ประวัติลูกค้ากดทัก LINE &amp; ส่งฟอร์ม (Ref Code Log)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">เปลี่ยนสถานะเป็น "ปิดเคสแล้ว" เพื่อคำนวณยอดส่วนแบ่งอัตโนมัติ</p>
+          </div>
+          <span id="shareRateBadge" class="px-2.5 py-1 rounded-full text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+            ส่วนแบ่ง: 20%
+          </span>
+        </div>
+        <div id="leadLogList" class="divide-y divide-[var(--card-border)] max-h-96 overflow-y-auto"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-xl bg-[var(--card)] border border-[var(--primary)] px-4 py-3 shadow-lg text-xs">
+    <div id="toastTitle" class="font-bold text-[var(--foreground)]"></div>
+    <div id="toastBody" class="text-[var(--muted-foreground)] mt-0.5"></div>
+  </div>
+
+  <script type="module" src="../js/admin.js"></script>
+</body>
+</html>
