@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RangsitStay — ห้องเช่า & บ้าน โซน ม.ธรรมศาสตร์ / ม.กรุงเทพ</title>
-  <meta name="description" content="ตัวอย่างเว็บห้องเช่าและบ้านเช่าพร้อมเข้าอยู่ โซน ม.ธรรมศาสตร์ รังสิต และ ม.กรุงเทพ พร้อมระบบ Ref Code ติดตามลูกค้าทัก LINE และหลังบ้านนายหน้า" />
+  <title>RangsitStay — ห้องเช่า & บ้าน โซน ม.ธรรมศาสตร์ / ม.กรุงเทพ / กทม.-ปริมณฑล</title>
+  <meta name="description" content="ตัวอย่างเว็บห้องเช่าและบ้านเช่าพร้อมเข้าอยู่ โซน ม.ธรรมศาสตร์ รังสิต ม.กรุงเทพ และบ้านทั่วกรุงเทพฯ-ปริมณฑล พร้อมระบบ Ref Code ติดตามลูกค้าทัก LINE และหลังบ้านนายหน้า" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -42,7 +42,7 @@
         </div>
         <div class="min-w-0">
           <div class="font-bold text-base leading-tight truncate">RangsitStay</div>
-          <div class="text-xs text-[var(--muted-foreground)] truncate">ห้องพร้อมอยู่ &amp; บ้านเช่า โซน มธ. / ม.กรุงเทพ</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">ห้องพร้อมอยู่ &amp; บ้านเช่า มธ. / ม.กรุงเทพ / ทั่ว กทม.-ปริมณฑล</div>
         </div>
       </div>
 
@@ -71,7 +71,7 @@
             อัปเดตสถานะห้องว่างจริง พร้อมเข้าอยู่
           </div>
           <h1 class="text-xl md:text-2xl font-bold leading-snug">
-            หาคอนโด หอพัก และบ้านเช่า แถวธรรมศาสตร์ &amp; ม.กรุงเทพ
+            หาคอนโด หอพัก แถว มธ. / ม.กรุงเทพ และบ้านเช่าทั่วกรุงเทพฯ-ปริมณฑล
           </h1>
           <p class="text-sm text-[var(--muted-foreground)]">
             กดกรองโซนและงบประมาณ ดูรายละเอียดค่าใช้จ่ายครบๆ ก่อนทัก LINE พร้อมรหัสติดตามอัตโนมัติ
@@ -94,8 +94,8 @@
       <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-3 shadow-sm">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ค้นหาชื่อโครงการ / รหัสทรัพย์</label>
-            <input id="searchInput" type="text" placeholder="เช่น TU-104, พลัม, บ้าน..."
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ค้นหาชื่อโครงการ / ย่าน / รหัสทรัพย์</label>
+            <input id="searchInput" type="text" placeholder="เช่น TU-104, บางนา, ลาดพร้าว, นนทบุรี..."
               oninput="renderProperties()"
               class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           </div>
@@ -106,7 +106,7 @@
               <option value="ALL">ทุกประเภท</option>
               <option value="CONDO">คอนโด</option>
               <option value="DORM">หอพัก</option>
-              <option value="HOUSE">บ้านเดี่ยว</option>
+              <option value="HOUSE">บ้านเดี่ยว / บ้านแฝด</option>
               <option value="TOWNHOME">ทาวน์โฮม</option>
             </select>
           </div>
@@ -119,6 +119,8 @@
               <option value="10000">ไม่เกิน 10,000 บาท</option>
               <option value="15000">ไม่เกิน 15,000 บาท</option>
               <option value="25000">ไม่เกิน 25,000 บาท</option>
+              <option value="35000">ไม่เกิน 35,000 บาท</option>
+              <option value="50000">ไม่เกิน 50,000 บาท</option>
             </select>
           </div>
           <div class="flex flex-col justify-end gap-2 pb-0.5">
@@ -186,7 +188,8 @@
             <select name="zone" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
               <option value="TU">ม.ธรรมศาสตร์ รังสิต (TU)</option>
               <option value="BU">ม.กรุงเทพ (BU)</option>
-              <option value="HOUSE_ZONE">โซนบ้านเช่า / คลองหลวง</option>
+              <option value="BKK">บ้านกรุงเทพฯ (กทม.)</option>
+              <option value="METRO">บ้านปริมณฑล (นนทบุรี / สมุทรปราการ / ปทุมฯ)</option>
             </select>
           </div>
           <div>
@@ -194,7 +197,7 @@
             <select name="type" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
               <option value="CONDO">คอนโด</option>
               <option value="DORM">หอพัก</option>
-              <option value="HOUSE">บ้านเดี่ยว</option>
+              <option value="HOUSE">บ้านเดี่ยว / บ้านแฝด</option>
               <option value="TOWNHOME">ทาวน์โฮม</option>
             </select>
           </div>
@@ -204,8 +207,8 @@
               class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
           </div>
           <div>
-            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ระยะทางถึงมหาลัย</label>
-            <input name="distance" placeholder="ห่าง มธ. 500 ม."
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ทำเล / ระยะทางจุดสำคัญ</label>
+            <input name="distance" placeholder="เช่น ใกล้ BTS อุดมสุข 1 กม. / ห่าง มธ. 500 ม."
               class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
           </div>
           <div>
@@ -341,13 +344,14 @@
       ALL: 'ทั้งหมด',
       TU: 'ม.ธรรมศาสตร์ (TU)',
       BU: 'ม.กรุงเทพ (BU)',
-      HOUSE_ZONE: 'บ้านเช่า / ทาวน์โฮม'
+      BKK: 'บ้านกรุงเทพฯ',
+      METRO: 'บ้านปริมณฑล'
     };
 
     const TYPE_LABELS = {
       CONDO: 'คอนโด',
       DORM: 'หอพัก',
-      HOUSE: 'บ้านเดี่ยว',
+      HOUSE: 'บ้านเดี่ยว/แฝด',
       TOWNHOME: 'ทาวน์โฮม'
     };
 
@@ -411,8 +415,8 @@
       {
         id: 3,
         code: 'HS-012',
-        title: 'บ้านเดี่ยว 2 ชั้น คลองหลวง รีโนเวทใหม่ทั้งหลัง',
-        zone: 'HOUSE_ZONE',
+        title: 'บ้านเดี่ยว 2 ชั้น คลองหลวง ปทุมธานี รีโนเวทใหม่ทั้งหลัง',
+        zone: 'METRO',
         type: 'HOUSE',
         status: 'AVAILABLE',
         price: 18000,
@@ -424,7 +428,7 @@
         bathrooms: 2,
         area: 120,
         floor: 2,
-        distance: 'ขับรถถึง มธ. 7 นาที',
+        distance: 'ปทุมธานี • ขับรถถึง มธ. 7 นาที',
         petFriendly: true,
         availableFrom: 'ว่างพร้อมเข้าอยู่ทันที',
         amenities: ['จอดรถ 2 คัน', 'เลี้ยงสัตว์ได้', 'แอร์ 3 เครื่อง', 'ครัวต่อเติม', 'สวนหน้าบ้าน', 'รปภ. 24 ชม.'],
@@ -462,7 +466,7 @@
         id: 5,
         code: 'BU-221',
         title: 'ทาวน์โฮม 2 ชั้น ใกล้ม.กรุงเทพ แชร์เพื่อนคุ้มสุด',
-        zone: 'HOUSE_ZONE',
+        zone: 'METRO',
         type: 'TOWNHOME',
         status: 'AVAILABLE',
         price: 13500,
@@ -474,7 +478,7 @@
         bathrooms: 2,
         area: 85,
         floor: 2,
-        distance: 'ห่าง ม.กรุงเทพ 1.2 กม.',
+        distance: 'ปทุมธานี • ห่าง ม.กรุงเทพ 1.2 กม.',
         petFriendly: true,
         availableFrom: 'ว่างพร้อมเข้า 1 ม.ค.',
         amenities: ['เลี้ยงสัตว์ได้', 'จอดรถ 1 คัน', 'แอร์ 2 เครื่อง', 'เครื่องซักผ้า', 'อินเทอร์เน็ตไฟเบอร์'],
@@ -507,6 +511,131 @@
         views: 164,
         lineClicks: 11,
         palette: ['#e11d48', '#fb7185']
+      },
+      {
+        id: 7,
+        code: 'BKK-301',
+        title: 'บ้านเดี่ยว 2 ชั้น ลาดพร้าว-โชคชัย 4 รีโนเวทพร้อมอยู่',
+        zone: 'BKK',
+        type: 'HOUSE',
+        status: 'AVAILABLE',
+        price: 35000,
+        depositMonths: 2,
+        advanceMonths: 1,
+        waterRate: 'ตามการประปา',
+        electricRate: 'ตามการไฟฟ้า',
+        bedrooms: 3,
+        bathrooms: 3,
+        area: 165,
+        floor: 2,
+        distance: 'กรุงเทพฯ • ใกล้ MRT โชคชัย 4',
+        petFriendly: true,
+        availableFrom: 'ว่างพร้อมเข้าอยู่ทันที',
+        amenities: ['เลี้ยงสัตว์ได้', 'จอดรถ 2 คัน', 'แอร์ 4 เครื่อง', 'ครัวไทยต่อเติม', 'ทำโฮมออฟฟิศได้'],
+        description: 'บ้านเดี่ยวทำเลใจกลางเมือง เข้าออกได้ทั้งลาดพร้าว เลียบด่วน และรัชดา เหมาะอยู่อาศัยเป็นครอบครัวหรือทำโฮมออฟฟิศ',
+        views: 173,
+        lineClicks: 12,
+        palette: ['#4f46e5', '#818cf8']
+      },
+      {
+        id: 8,
+        code: 'BKK-308',
+        title: 'ทาวน์โฮม 3 ชั้น พระราม 9 – กรุงเทพกรีฑา ใกล้ทางด่วน',
+        zone: 'BKK',
+        type: 'TOWNHOME',
+        status: 'AVAILABLE',
+        price: 28000,
+        depositMonths: 2,
+        advanceMonths: 1,
+        waterRate: 'ตามการประปา',
+        electricRate: 'ตามการไฟฟ้า',
+        bedrooms: 3,
+        bathrooms: 3,
+        area: 145,
+        floor: 3,
+        distance: 'กรุงเทพฯ • ใกล้ทางด่วนศรีรัช & ARL',
+        petFriendly: false,
+        availableFrom: 'ว่างพร้อมเข้าอยู่ทันที',
+        amenities: ['จอดรถ 2 คัน', 'แอร์ทั้งหลัง', 'คลับเฮาส์', 'สระว่ายน้ำ', 'รปภ. 24 ชม.'],
+        description: 'ทาวน์โฮมหน้ากว้าง แต่งสวยพร้อมเฟอร์นิเจอร์ เดินทางเข้าพระราม 9 และสุวรรณภูมิสะดวกมาก ใกล้โรงเรียนนานาชาติ',
+        views: 129,
+        lineClicks: 8,
+        palette: ['#0284c7', '#38bdf8']
+      },
+      {
+        id: 9,
+        code: 'BKK-315',
+        title: 'บ้านเดี่ยวหลังมุม บางนา-อุดมสุข ใกล้ BTS อุดมสุข',
+        zone: 'BKK',
+        type: 'HOUSE',
+        status: 'AVAILABLE',
+        price: 42000,
+        depositMonths: 2,
+        advanceMonths: 1,
+        waterRate: 'ตามการประปา',
+        electricRate: 'ตามการไฟฟ้า',
+        bedrooms: 4,
+        bathrooms: 3,
+        area: 210,
+        floor: 2,
+        distance: 'กรุงเทพฯ • ห่าง BTS อุดมสุข 1.8 กม.',
+        petFriendly: true,
+        availableFrom: 'ว่างพร้อมเข้าอยู่ทันที',
+        amenities: ['เลี้ยงสัตว์ได้', 'จอดรถ 3 คัน', 'สวนกว้างรอบบ้าน', 'แอร์ 5 เครื่อง', 'ห้องแม่บ้าน'],
+        description: 'บ้านเดี่ยวขนาดใหญ่โซนบางนา-อุดมสุข พื้นที่สีเขียวเยอะ เป็นส่วนตัว เหมาะสำหรับครอบครัวใหญ่หรือชาวต่างชาติ',
+        views: 94,
+        lineClicks: 5,
+        palette: ['#0f766e', '#2dd4bf']
+      },
+      {
+        id: 10,
+        code: 'MT-402',
+        title: 'บ้านเดี่ยว บางใหญ่-ราชพฤกษ์ (นนทบุรี) ใกล้ MRT สายสีม่วง',
+        zone: 'METRO',
+        type: 'HOUSE',
+        status: 'AVAILABLE',
+        price: 22000,
+        depositMonths: 2,
+        advanceMonths: 1,
+        waterRate: 'ตามการประปา',
+        electricRate: 'ตามการไฟฟ้า',
+        bedrooms: 3,
+        bathrooms: 2,
+        area: 140,
+        floor: 2,
+        distance: 'นนทบุรี • ใกล้เซ็นทรัลเวสต์เกต',
+        petFriendly: true,
+        availableFrom: 'ว่างพร้อมเข้าอยู่ทันที',
+        amenities: ['เลี้ยงสัตว์ได้', 'จอดรถ 2 คัน', 'แอร์ 3 เครื่อง', 'ครัวบิวท์อิน', 'ฟิตเนส & สวนส่วนกลาง'],
+        description: 'โครงการคุณภาพโซนนนทบุรี เดินทางเข้าเมืองทางราชพฤกษ์หรือ MRT คลองบางไผ่สะดวก เงียบสงบ ปลอดภัย',
+        views: 156,
+        lineClicks: 10,
+        palette: ['#16a34a', '#4ade80']
+      },
+      {
+        id: 11,
+        code: 'MT-409',
+        title: 'บ้านแฝด บางพลี-เทพารักษ์ (สมุทรปราการ) ใกล้เมกาบางนา',
+        zone: 'METRO',
+        type: 'HOUSE',
+        status: 'AVAILABLE',
+        price: 19500,
+        depositMonths: 2,
+        advanceMonths: 1,
+        waterRate: 'ตามการประปา',
+        electricRate: 'ตามการไฟฟ้า',
+        bedrooms: 3,
+        bathrooms: 2,
+        area: 125,
+        floor: 2,
+        distance: 'สมุทรปราการ • ขับรถ 10 นาทีถึงเมกาบางนา',
+        petFriendly: false,
+        availableFrom: 'ว่างพร้อมเข้าอยู่ทันที',
+        amenities: ['จอดรถ 2 คัน', 'แอร์ 3 เครื่อง', 'ต่อเติมหลังคาโรงรถ', 'ใกล้ทางด่วนบูรพาวิถี', 'รปภ. 24 ชม.'],
+        description: 'บ้านแฝดสไตล์บ้านเดี่ยว พื้นที่ใช้สอยลงตัว ใกล้สนามบินสุวรรณภูมิและเมกาบางนา เหมาะสำหรับครอบครัวหรือทำงานโซนบางนา-สมุทรปราการ',
+        views: 108,
+        lineClicks: 7,
+        palette: ['#ea580c', '#fb923c']
       }
     ];
 
