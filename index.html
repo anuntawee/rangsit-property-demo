@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RangsitStay — ห้องเช่า & บ้าน โซน ม.ธรรมศาสตร์ / ม.กรุงเทพ</title>
+  <meta name="description" content="ตัวอย่างเว็บห้องเช่าและบ้านเช่าพร้อมเข้าอยู่ โซน ม.ธรรมศาสตร์ รังสิต และ ม.กรุงเทพ พร้อมระบบ Ref Code ติดตามลูกค้าทัก LINE และหลังบ้านนายหน้า" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --border: #e2e8f0;
+      --card-border: #eef2f6;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #eff6ff;
+      --secondary-foreground: #1d4ed8;
+      --link: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    html, body {
+      font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <!-- Header / Top Nav -->
+  <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+          RS
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-base leading-tight truncate">RangsitStay</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">ห้องพร้อมอยู่ &amp; บ้านเช่า โซน มธ. / ม.กรุงเทพ</div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher (Customer vs Agent Admin) -->
+      <div class="flex items-center gap-1 bg-[var(--background)] p-1 rounded-xl border border-[var(--border)] overflow-x-auto whitespace-nowrap">
+        <button id="btnViewCustomer" onclick="switchView('customer')"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+          มุมมองลูกค้า
+        </button>
+        <button id="btnViewAdmin" onclick="switchView('admin')"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          หลังบ้านนายหน้า (Demo)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+    <!-- ==================== CUSTOMER VIEW ==================== -->
+    <section id="customerView" class="space-y-5">
+      <!-- Compact Hero Banner -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-sm">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+            <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+            อัปเดตสถานะห้องว่างจริง พร้อมเข้าอยู่
+          </div>
+          <h1 class="text-xl md:text-2xl font-bold leading-snug">
+            หาคอนโด หอพัก และบ้านเช่า แถวธรรมศาสตร์ &amp; ม.กรุงเทพ
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            กดกรองโซนและงบประมาณ ดูรายละเอียดค่าใช้จ่ายครบๆ ก่อนทัก LINE พร้อมรหัสติดตามอัตโนมัติ
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="openLeadModal()"
+            class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shadow-sm">
+            + ให้ช่วยหาห้อง / ฝากปล่อยเช่า
+          </button>
+        </div>
+      </div>
+
+      <!-- Zone Quick Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1" id="zoneTabs">
+        <!-- rendered by JS -->
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-3 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ค้นหาชื่อโครงการ / รหัสทรัพย์</label>
+            <input id="searchInput" type="text" placeholder="เช่น TU-104, พลัม, บ้าน..."
+              oninput="renderProperties()"
+              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ประเภททรัพย์</label>
+            <select id="typeFilter" onchange="renderProperties()"
+              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+              <option value="ALL">ทุกประเภท</option>
+              <option value="CONDO">คอนโด</option>
+              <option value="DORM">หอพัก</option>
+              <option value="HOUSE">บ้านเดี่ยว</option>
+              <option value="TOWNHOME">ทาวน์โฮม</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">งบค่าเช่าสูงสุด / เดือน</label>
+            <select id="priceFilter" onchange="renderProperties()"
+              class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+              <option value="999999">ไม่จำกัดราคา</option>
+              <option value="7000">ไม่เกิน 7,000 บาท</option>
+              <option value="10000">ไม่เกิน 10,000 บาท</option>
+              <option value="15000">ไม่เกิน 15,000 บาท</option>
+              <option value="25000">ไม่เกิน 25,000 บาท</option>
+            </select>
+          </div>
+          <div class="flex flex-col justify-end gap-2 pb-0.5">
+            <label class="flex items-center gap-2 text-xs cursor-pointer select-none">
+              <input id="availableOnlyToggle" type="checkbox" onchange="renderProperties()" class="accent-[var(--primary)] w-4 h-4 rounded" />
+              <span>แสดงเฉพาะห้อง <strong>พร้อมเข้าอยู่</strong></span>
+            </label>
+            <label class="flex items-center gap-2 text-xs cursor-pointer select-none">
+              <input id="petFilterToggle" type="checkbox" onchange="renderProperties()" class="accent-[var(--primary)] w-4 h-4 rounded" />
+              <span>เลี้ยงสัตว์ได้เท่านั้น</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+          <span id="resultCount">พบ 0 รายการ</span>
+          <button onclick="resetFilters()" class="text-[var(--link)] hover:underline cursor-pointer">ล้างตัวกรองทั้งหมด</button>
+        </div>
+      </div>
+
+      <!-- Property Cards Grid -->
+      <div id="propertyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN VIEW (AGENT DEMO) ==================== -->
+    <section id="adminView" class="hidden space-y-5">
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
+        <div>
+          <h2 class="text-lg font-bold">หลังบ้านนายหน้า (Back-office Demo)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            กดสลับสถานะห้อง เพิ่มประกาศใหม่ และดูบันทึก Lead + Ref Code สำหรับคิดส่วนแบ่ง 20% แบบโปร่งใส
+          </p>
+        </div>
+        <button onclick="toggleAddForm()"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer shrink-0">
+          + เพิ่มห้อง / บ้านใหม่
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="adminKpis">
+        <!-- rendered by JS -->
+      </div>
+
+      <!-- Add Property Form (Collapsible) -->
+      <div id="addPropertyBox" class="hidden rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold">ลงประกาศทรัพย์ใหม่</h3>
+          <button onclick="toggleAddForm()" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">ปิด</button>
+        </div>
+        <form id="addPropertyForm" onsubmit="handleAddProperty(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">รหัสทรัพย์ *</label>
+            <input name="code" required placeholder="เช่น TU-109"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ชื่อประกาศ *</label>
+            <input name="title" required placeholder="เช่น คอนโดพร้อมเข้าอยู่ เฟอร์ครบ ใกล้ประตูเชียงราก"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">โซน</label>
+            <select name="zone" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="TU">ม.ธรรมศาสตร์ รังสิต (TU)</option>
+              <option value="BU">ม.กรุงเทพ (BU)</option>
+              <option value="HOUSE_ZONE">โซนบ้านเช่า / คลองหลวง</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ประเภท</label>
+            <select name="type" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="CONDO">คอนโด</option>
+              <option value="DORM">หอพัก</option>
+              <option value="HOUSE">บ้านเดี่ยว</option>
+              <option value="TOWNHOME">ทาวน์โฮม</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ค่าเช่า / เดือน (บาท) *</label>
+            <input name="price" type="number" min="1000" required placeholder="9500"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ระยะทางถึงมหาลัย</label>
+            <input name="distance" placeholder="ห่าง มธ. 500 ม."
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">ขนาดพื้นที่ (ตร.ม.)</label>
+            <input name="area" type="number" min="15" value="28"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div class="flex items-end pb-2">
+            <label class="flex items-center gap-2 text-xs cursor-pointer">
+              <input name="pet" type="checkbox" class="accent-[var(--primary)] w-4 h-4" />
+              <span>เลี้ยงสัตว์ได้</span>
+            </label>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2 pt-2">
+            <button type="button" onclick="toggleAddForm()" class="px-4 py-2 rounded-lg text-xs border border-[var(--border)] cursor-pointer">ยกเลิก</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              บันทึกขึ้นหน้าเว็บ
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Property Management Table -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b border-[var(--card-border)] flex items-center justify-between">
+          <h3 class="text-sm font-bold">จัดการรายการทรัพย์ (สลับสถานะได้ทันที)</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">ซิงก์กับหน้าลูกค้าแบบเรียลไทม์</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[var(--background)] text-[var(--muted-foreground)] border-b border-[var(--card-border)]">
+              <tr>
+                <th class="px-4 py-2.5 font-medium">รหัส</th>
+                <th class="px-4 py-2.5 font-medium">ชื่อประกาศ</th>
+                <th class="px-4 py-2.5 font-medium">โซน</th>
+                <th class="px-4 py-2.5 font-medium">ราคา/เดือน</th>
+                <th class="px-4 py-2.5 font-medium">สถานะ</th>
+                <th class="px-4 py-2.5 font-medium text-right">กดทัก LINE</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody" class="divide-y divide-[var(--card-border)]">
+              <!-- rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Lead / Ref Code Log -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold">ประวัติลูกค้ากดทัก LINE &amp; ส่งฟอร์ม (Ref Code Log)</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">ใช้ยืนยันเคสที่มาจากเว็บไซต์เพื่อคิดส่วนแบ่งค่าคอมอย่างโปร่งใส</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+            ส่วนแบ่งตัวอย่าง: 20%
+          </span>
+        </div>
+        <div id="leadLogList" class="divide-y divide-[var(--card-border)] max-h-72 overflow-y-auto">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-8 text-center text-xs text-[var(--muted-foreground)]">
+    หน้าเว็บตัวอย่าง (Interactive Mockup) — RangsitStay • ข้อมูลและรูปภาพเป็นข้อมูลจำลองเพื่อนำเสนอนายหน้า
+  </footer>
+
+  <!-- ==================== PROPERTY DETAIL MODAL ==================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-xl">
+      <div id="detailModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== LEAD / REQUEST MODAL ==================== -->
+  <div id="leadModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">ให้ช่วยหาห้อง / ฝากปล่อยเช่า</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">ข้อมูลจะถูกบันทึกลงระบบพร้อมรหัสติดตาม</p>
+        </div>
+        <button onclick="closeLeadModal()" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-lg leading-none cursor-pointer px-2 py-1">×</button>
+      </div>
+      <form onsubmit="handleSubmitLead(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs text-[var(--muted-foreground)] mb-1">ประเภทคำขอ</label>
+          <select name="requestType" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            <option value="หาห้องเช่า">ต้องการให้ช่วยหาห้องตามงบ</option>
+            <option value="ฝากปล่อยเช่า">เจ้าของบ้าน/ห้อง ฝากปล่อยเช่า</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--muted-foreground)] mb-1">ชื่อ / ชื่อเล่น *</label>
+          <input name="name" required placeholder="เช่น น้องมิว / คุณต้น"
+            class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--muted-foreground)] mb-1">เบอร์โทร หรือ LINE ID *</label>
+          <input name="contact" required placeholder="08x-xxx-xxxx หรือ line_id"
+            class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--muted-foreground)] mb-1">รายละเอียดเพิ่มเติม (โซน / งบ / วันเข้าอยู่)</label>
+          <textarea name="note" rows="3" placeholder="เช่น แถวมธ. งบไม่เกิน 9,000 พร้อมเข้าเดือนหน้า"
+            class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeLeadModal()" class="px-4 py-2 rounded-lg text-xs border border-[var(--border)] cursor-pointer">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+            ส่งข้อมูลให้นายหน้า
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-xl bg-[var(--card)] border border-[var(--primary)] px-4 py-3 shadow-lg text-xs">
+    <div id="toastTitle" class="font-bold text-[var(--foreground)]"></div>
+    <div id="toastBody" class="text-[var(--muted-foreground)] mt-0.5"></div>
+  </div>
+
+  <script>
+    // ==================== STATE ====================
+    let activeZone = 'ALL';
+    let currentView = 'customer';
+    let selectedGalleryIdx = 0;
+
+    const ZONE_LABELS = {
+      ALL: 'ทั้งหมด',
+      TU: 'ม.ธรรมศาสตร์ (TU)',
+      BU: 'ม.กรุงเทพ (BU)',
+      HOUSE_ZONE: 'บ้านเช่า / ทาวน์โฮม'
+    };
+
+    const TYPE_LABELS = {
+      CONDO: 'คอนโด',
+      DORM: 'หอพัก',
+      HOUSE: 'บ้านเดี่ยว',
+      TOWNHOME: 'ทาวน์โฮม'
+    };
+
+    const STATUS_META = {
+      AVAILABLE: { label: 'พร้อมเข้าอยู่', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
+      RESERVED: { label: 'ติดจอง', cls: 'bg-amber-50 text-amber-700 border border-amber-200' },
+      RENTED: { label: 'ปล่อยเช่าแล้ว', cls: 'bg-rose-50 text-rose-700 border border-rose-200' }
+    };
+
+    const properties = [
+      {
+        id: 1,
+        code: 'TU-104',
+        title: 'Plum Condo Park Rangsit ห้องมุมพร้อมเข้า',
+        zone: 'TU',
+        type: 'CONDO',
+        status: 'AVAILABLE',
+        price: 8500,
+        depositMonths: 2,
+        advanceMonths: 1,
+        waterRate: 'ตามนิติบุคคล',
+        electricRate: 'ตามมิเตอร์การไฟฟ้า',
+        bedrooms: 1,
+        bathrooms: 1,
+        area: 26,
+        floor: 6,
+        distance: 'ห่าง ม.ธรรมศาสตร์ 800 ม.',
+        petFriendly: false,
+        availableFrom: 'ว่างพร้อมเข้าอยู่ทันที',
+        amenities: ['แอร์', 'เครื่องซักผ้า', 'ตู้เย็น', 'ไมโครเวฟ', 'ที่จอดรถ', 'ฟิตเนส & สระว่ายน้ำ'],
+        description: 'ห้องมุมแสงดี เฟอร์นิเจอร์บิวท์อินครบ เดินทางสะดวกใกล้ประตูเชียงรากและตลาด มีรถตู้ผ่านหน้าโครงการ เหมาะสำหรับนักศึกษาและคนทำงาน',
+        views: 142,
+        lineClicks: 9,
+        palette: ['#2563eb', '#38bdf8']
+      },
+      {
+        id: 2,
+        code: 'BU-208',
+        title: 'Kave TU / ใกล้ ม.กรุงเทพ ซอยรังสิตภิรมย์',
+        zone: 'BU',
+        type: 'CONDO',
+        status: 'AVAILABLE',
+        price: 11500,
+        depositMonths: 2,
+        advanceMonths: 1,
+        waterRate: 'ตามนิติบุคคล',
+        electricRate: 'ตามมิเตอร์การไฟฟ้า',
+        bedrooms: 1,
+        bathrooms: 1,
+        area: 28,
+        floor: 4,
+        distance: 'ห่าง ม.กรุงเทพ 450 ม.',
+        petFriendly: false,
+        availableFrom: 'ว่างพร้อมเข้าอยู่ทันที',
+        amenities: ['แอร์', 'Smart TV', 'Wi-Fi ฟรี', 'Co-working Space', 'เครื่องทำน้ำอุ่น', 'คีย์การ์ด'],
+        description: 'แต่งสไตล์มินิมอล พร้อมอยู่แค่หิ้วกระเป๋าเข้าได้เลย เดินไป ม.กรุงเทพ ได้ ส่วนกลางจัดเต็ม ฟิตเนส 24 ชม.',
+        views: 198,
+        lineClicks: 14,
+        palette: ['#7c3aed', '#a78bfa']
+      },
+      {
+        id: 3,
+        code: 'HS-012',
+        title: 'บ้านเดี่ยว 2 ชั้น คลองหลวง รีโนเวทใหม่ทั้งหลัง',
+        zone: 'HOUSE_ZONE',
+        type: 'HOUSE',
+        status: 'AVAILABLE',
+        price: 18000,
+        depositMonths: 2,
+        advanceMonths: 1,
+        waterRate: 'ตามประปา',
+        electricRate: 'ตามการไฟฟ้า',
+        bedrooms: 3,
+        bathrooms: 2,
+        area: 120,
+        floor: 2,
+        distance: 'ขับรถถึง มธ. 7 นาที',
+        petFriendly: true,
+        availableFrom: 'ว่างพร้อมเข้าอยู่ทันที',
+        amenities: ['จอดรถ 2 คัน', 'เลี้ยงสัตว์ได้', 'แอร์ 3 เครื่อง', 'ครัวต่อเติม', 'สวนหน้าบ้าน', 'รปภ. 24 ชม.'],
+        description: 'เหมาะอยู่เป็นครอบครัวหรือแชร์กับเพื่อน 3-4 คน เลี้ยงน้องหมา/แมวได้ มีพื้นที่ซักล้างด้านหลัง หมู่บ้านเงียบสงบ',
+        views: 87,
+        lineClicks: 6,
+        palette: ['#059669', '#34d399']
+      },
+      {
+        id: 4,
+        code: 'TU-115',
+        title: 'หอพักสร้างใหม่ ประตูเชียงราก ห้องกว้างมาก',
+        zone: 'TU',
+        type: 'DORM',
+        status: 'RESERVED',
+        price: 6200,
+        depositMonths: 1,
+        advanceMonths: 1,
+        waterRate: '18 บ./หน่วย',
+        electricRate: '7 บ./หน่วย',
+        bedrooms: 1,
+        bathrooms: 1,
+        area: 30,
+        floor: 3,
+        distance: 'ห่าง ม.ธรรมศาสตร์ 300 ม.',
+        petFriendly: false,
+        availableFrom: 'ติดจอง (เช็กห้องใกล้เคียงได้)',
+        amenities: ['แอร์', 'Wi-Fi ฟรี', 'เครื่องซักผ้าหยอดเหรียญ', 'สแกนนิ้วเข้า-ออก', 'ที่จอดมอเตอร์ไซค์'],
+        description: 'หอพักยอดนิยมโซนเชียงราก ใกล้ร้านอาหารและ 7-Eleven เดินเข้ามอได้เลย ห้องน้ำแยกโซนเปียกแห้ง',
+        views: 215,
+        lineClicks: 18,
+        palette: ['#d97706', '#fbbf24']
+      },
+      {
+        id: 5,
+        code: 'BU-221',
+        title: 'ทาวน์โฮม 2 ชั้น ใกล้ม.กรุงเทพ แชร์เพื่อนคุ้มสุด',
+        zone: 'HOUSE_ZONE',
+        type: 'TOWNHOME',
+        status: 'AVAILABLE',
+        price: 13500,
+        depositMonths: 2,
+        advanceMonths: 1,
+        waterRate: 'ตามประปา',
+        electricRate: 'ตามการไฟฟ้า',
+        bedrooms: 2,
+        bathrooms: 2,
+        area: 85,
+        floor: 2,
+        distance: 'ห่าง ม.กรุงเทพ 1.2 กม.',
+        petFriendly: true,
+        availableFrom: 'ว่างพร้อมเข้า 1 ม.ค.',
+        amenities: ['เลี้ยงสัตว์ได้', 'จอดรถ 1 คัน', 'แอร์ 2 เครื่อง', 'เครื่องซักผ้า', 'อินเทอร์เน็ตไฟเบอร์'],
+        description: 'ทาวน์โฮมสไตล์โมเดิร์น ตกแต่งครบ พร้อมเข้าอยู่ หารกับเพื่อนตกคนละ 6,750 บาท เลี้ยงสัตว์ขนาดเล็กได้',
+        views: 112,
+        lineClicks: 7,
+        palette: ['#0891b2', '#22d3ee']
+      },
+      {
+        id: 6,
+        code: 'BU-199',
+        title: 'Dcondo Campus Resort ห้องวิวสระ ชั้นสูง',
+        zone: 'BU',
+        type: 'CONDO',
+        status: 'RENTED',
+        price: 9000,
+        depositMonths: 2,
+        advanceMonths: 1,
+        waterRate: 'ตามนิติบุคคล',
+        electricRate: 'ตามมิเตอร์การไฟฟ้า',
+        bedrooms: 1,
+        bathrooms: 1,
+        area: 30,
+        floor: 7,
+        distance: 'ห่าง ม.กรุงเทพ 600 ม.',
+        petFriendly: false,
+        availableFrom: 'ปล่อยเช่าแล้ว (ปิดเคสผ่านเว็บ)',
+        amenities: ['แอร์', 'วิวสระ', 'เครื่องทำน้ำอุ่น', 'ตู้เย็น', 'ฟิตเนส', 'รถรับส่ง'],
+        description: 'ห้องตัวอย่างที่เพิ่งปิดสัญญาเช่า 1 ปีผ่านเว็บไซต์ ลูกค้าทัก LINE ด้วย Ref Code จากหน้ารายการนี้',
+        views: 164,
+        lineClicks: 11,
+        palette: ['#e11d48', '#fb7185']
+      }
+    ];
+
+    let leadLogs = [
+      { ref: '#W8842', time: 'วันนี้ 11:24', code: 'TU-104', action: 'กดทัก LINE', rent: 8500, status: 'กำลังคุย' },
+      { ref: '#W8839', time: 'วันนี้ 10:05', code: 'BU-208', action: 'กดทัก LINE', rent: 11500, status: 'นัดดูห้องแล้ว' },
+      { ref: '#W8817', time: 'เมื่อวาน 18:40', code: 'BU-199', action: 'ปิดสัญญา 1 ปี', rent: 9000, status: 'ปิดเคสแล้ว (ได้ส่วนแบ่ง)' }
+    ];
+
+    // ==================== HELPERS ====================
+    function formatMoney(n) {
+      return Number(n).toLocaleString('th-TH');
+    }
+
+    function genRefCode() {
+      return '#W' + Math.floor(1000 + Math.random() * 8999);
+    }
+
+    function showToast(title, body) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastBody').textContent = body;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    function buildRoomSVG(p, scene = 'ห้องนั่งเล่น') {
+      const [c1, c2] = p.palette || ['#2563eb', '#38bdf8'];
+      const iconMap = {
+        CONDO: 'M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M3 21h18',
+        DORM: 'M4 21V7l8-4 8 4v14M9 21v-5h6v5M9 10h6',
+        HOUSE: 'M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9 21v-6h6v6',
+        TOWNHOME: 'M3 21h18M5 21V8l7-4 7 4v13M9 21v-4h6v4M9 11h2m2 0h2'
+      };
+      const pathD = iconMap[p.type] || iconMap.CONDO;
+
+      return `
+        <svg viewBox="0 0 400 220" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-${p.id}-${scene.length}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="${c2}" stop-opacity="0.7" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="220" fill="url(#g-${p.id}-${scene.length})" />
+          <circle cx="340" cy="40" r="70" fill="white" fill-opacity="0.14" />
+          <circle cx="50" cy="200" r="90" fill="white" fill-opacity="0.12" />
+          <g transform="translate(160, 48) scale(3.3)" stroke="white" stroke-opacity="0.95" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="${pathD}" />
+          </g>
+          <text x="200" y="168" text-anchor="middle" fill="white" font-size="13" font-weight="600" opacity="0.96">
+            ${scene} • ${TYPE_LABELS[p.type] || ''}
+          </text>
+          <text x="200" y="188" text-anchor="middle" fill="white" font-size="11" opacity="0.85">
+            ภาพตัวอย่าง Mockup (${p.code})
+          </text>
+        </svg>
+      `;
+    }
+
+    // ==================== VIEW SWITCH ====================
+    function switchView(view) {
+      currentView = view;
+      const isCustomer = view === 'customer';
+      document.getElementById('customerView').classList.toggle('hidden', !isCustomer);
+      document.getElementById('adminView').classList.toggle('hidden', isCustomer);
+
+      document.getElementById('btnViewCustomer').className = isCustomer
+        ? 'px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+        : 'px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+
+      document.getElementById('btnViewAdmin').className = !isCustomer
+        ? 'px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+        : 'px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+
+      if (!isCustomer) renderAdmin();
+      else renderProperties();
+    }
+
+    // ==================== CUSTOMER RENDER ====================
+    function renderZoneTabs() {
+      const container = document.getElementById('zoneTabs');
+      container.innerHTML = Object.entries(ZONE_LABELS).map(([key, label]) => {
+        const active = activeZone === key;
+        const count = key === 'ALL'
+          ? properties.length
+          : properties.filter(p => p.zone === key).length;
+        return `
+          <button onclick="setZone('${key}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-medium transition cursor-pointer border ${
+              active
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] shadow-sm'
+                : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+            }">
+            ${label} <span class="opacity-75 ml-1">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setZone(zone) {
+      activeZone = zone;
+      renderZoneTabs();
+      renderProperties();
+    }
+
+    function resetFilters() {
+      activeZone = 'ALL';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('typeFilter').value = 'ALL';
+      document.getElementById('priceFilter').value = '999999';
+      document.getElementById('availableOnlyToggle').checked = false;
+      document.getElementById('petFilterToggle').checked = false;
+      renderZoneTabs();
+      renderProperties();
+    }
+
+    function renderProperties() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const type = document.getElementById('typeFilter').value;
+      const maxPrice = Number(document.getElementById('priceFilter').value);
+      const availOnly = document.getElementById('availableOnlyToggle').checked;
+      const petOnly = document.getElementById('petFilterToggle').checked;
+
+      const filtered = properties.filter(p => {
+        if (activeZone !== 'ALL' && p.zone !== activeZone) return false;
+        if (type !== 'ALL' && p.type !== type) return false;
+        if (p.price > maxPrice) return false;
+        if (availOnly && p.status !== 'AVAILABLE') return false;
+        if (petOnly && !p.petFriendly) return false;
+        if (q && !(p.title.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || p.distance.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('resultCount').textContent = `พบ ${filtered.length} รายการ`;
+      const grid = document.getElementById('propertyGrid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-[var(--card)] border border-[var(--border)] p-10 text-center space-y-2">
+            <div class="text-sm font-semibold">ไม่พบห้องหรือบ้านที่ตรงกับเงื่อนไข</div>
+            <p class="text-xs text-[var(--muted-foreground)]">ลองขยายช่วงราคา หรือกดล้างตัวกรองเพื่อดูทั้งหมด</p>
+            <button onclick="resetFilters()" class="mt-2 px-4 py-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              ดูทั้งหมด
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const st = STATUS_META[p.status];
+        return `
+          <article class="rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden flex flex-col hover:border-[var(--primary)] hover:shadow-md transition shadow-sm">
+            <div class="relative aspect-[16/10] w-full overflow-hidden cursor-pointer" onclick="openDetail(${p.id})">
+              ${buildRoomSVG(p, p.availableFrom.includes('พร้อมเข้า') ? 'พร้อมเข้าอยู่' : TYPE_LABELS[p.type])}
+              <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold shadow-sm ${st.cls}">
+                  ${st.label}
+                </span>
+              </div>
+              <div class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-black/60 text-white backdrop-blur-sm">
+                ${p.code}
+              </div>
+            </div>
+
+            <div class="p-4 flex flex-col flex-1 gap-2.5">
+              <div>
+                <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] mb-1">
+                  <span>${ZONE_LABELS[p.zone]}</span>
+                  <span>${p.area} ตร.ม. • ${p.bedrooms} นอน</span>
+                </div>
+                <h3 class="text-sm font-bold leading-snug line-clamp-2 cursor-pointer hover:text-[var(--primary)] transition" onclick="openDetail(${p.id})">
+                  ${p.title}
+                </h3>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">${p.distance}</p>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--card-border)]">${TYPE_LABELS[p.type]}</span>
+                ${p.petFriendly ? '<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">เลี้ยงสัตว์ได้</span>' : ''}
+              </div>
+
+              <div class="mt-auto pt-3 border-t border-[var(--card-border)] flex items-end justify-between gap-2">
+                <div>
+                  <div class="text-lg font-bold leading-none tabular-nums">${formatMoney(p.price)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-1">บาท / เดือน</div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="openDetail(${p.id})"
+                    class="px-3 py-2 rounded-lg text-xs font-medium border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+                    รายละเอียด
+                  </button>
+                  <button onclick="simulateLineClick(${p.id})"
+                    class="px-3 py-2 rounded-lg text-xs font-semibold bg-[#06C755] text-white hover:opacity-90 transition cursor-pointer">
+                    ทัก LINE
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== DETAIL MODAL ====================
+    function openDetail(id) {
+      const p = properties.find(x => x.id === id);
+      if (!p) return;
+      p.views += 1;
+      selectedGalleryIdx = 0;
+      renderDetailModal(p);
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function switchGallery(id, idx) {
+      const p = properties.find(x => x.id === id);
+      if (!p) return;
+      selectedGalleryIdx = idx;
+      renderDetailModal(p);
+    }
+
+    function renderDetailModal(p) {
+      const st = STATUS_META[p.status];
+      const scenes = ['ห้องนั่งเล่น', 'ห้องนอน', 'มุมครัว', 'ส่วนกลาง'];
+      const previewRef = '#W' + (8800 + p.id * 11);
+
+      document.getElementById('detailModalContent').innerHTML = `
+        <div class="relative aspect-[16/9] w-full overflow-hidden rounded-t-2xl">
+          ${buildRoomSVG(p, scenes[selectedGalleryIdx])}
+          <button onclick="closeDetail()"
+            class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center text-lg leading-none cursor-pointer hover:bg-black/75">
+            ×
+          </button>
+          <div class="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+            ${scenes.map((s, idx) => `
+              <button onclick="switchGallery(${p.id}, ${idx})"
+                class="px-2.5 py-1 rounded-lg text-xs cursor-pointer transition ${
+                  idx === selectedGalleryIdx ? 'bg-white text-black font-semibold' : 'bg-black/45 text-white hover:bg-black/65'
+                }">
+                ${s}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-mono font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${p.code}</span>
+                <span class="px-2 py-0.5 rounded-full font-semibold ${st.cls}">${st.label}</span>
+                <span class="text-[var(--muted-foreground)]">${ZONE_LABELS[p.zone]}</span>
+              </div>
+              <h2 class="text-lg font-bold leading-snug">${p.title}</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">${p.distance} • ${p.availableFrom}</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <div class="text-2xl font-bold tabular-nums">${formatMoney(p.price)} ฿</div>
+              <div class="text-xs text-[var(--muted-foreground)]">ต่อเดือน</div>
+            </div>
+          </div>
+
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">${p.description}</p>
+
+          <!-- Cost Breakdown -->
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <div class="text-[var(--muted-foreground)]">เงินประกัน</div>
+              <div class="font-semibold mt-0.5">${p.depositMonths} เดือน (${formatMoney(p.price * p.depositMonths)} ฿)</div>
+            </div>
+            <div>
+              <div class="text-[var(--muted-foreground)]">ค่าเช่าล่วงหน้า</div>
+              <div class="font-semibold mt-0.5">${p.advanceMonths} เดือน (${formatMoney(p.price * p.advanceMonths)} ฿)</div>
+            </div>
+            <div>
+              <div class="text-[var(--muted-foreground)]">ค่าน้ำ</div>
+              <div class="font-semibold mt-0.5">${p.waterRate}</div>
+            </div>
+            <div>
+              <div class="text-[var(--muted-foreground)]">ค่าไฟ</div>
+              <div class="font-semibold mt-0.5">${p.electricRate}</div>
+            </div>
+          </div>
+
+          <!-- Amenities -->
+          <div>
+            <div class="text-xs font-semibold mb-2">สิ่งอำนวยความสะดวก</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${p.amenities.map(a => `
+                <span class="px-2.5 py-1 rounded-lg text-xs bg-[var(--background)] border border-[var(--card-border)]">${a}</span>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Auto Tracking Ref Code Preview -->
+          <div class="rounded-xl border border-dashed border-[var(--primary)] bg-[var(--secondary)]/60 p-3.5 space-y-1">
+            <div class="text-xs font-semibold text-[var(--primary)]">ข้อความที่จะแนบเข้า LINE อัตโนมัติ (ใช้ติดตามส่วนแบ่ง):</div>
+            <div class="text-xs font-mono bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2 text-[var(--foreground)]">
+              สนใจห้อง ${p.code} (${formatMoney(p.price)} บ./เดือน) จากเว็บไซต์ [REF: ${previewRef}]
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+            <button onclick="closeDetail()" class="px-4 py-2.5 rounded-xl text-xs border border-[var(--border)] cursor-pointer">ปิดหน้าต่าง</button>
+            <button onclick="simulateLineClick(${p.id}, '${previewRef}')"
+              class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#06C755] text-white hover:opacity-90 transition cursor-pointer">
+              จำลองกดทัก LINE ห้องนี้
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeDetail() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function simulateLineClick(id, customRef) {
+      const p = properties.find(x => x.id === id);
+      if (!p) return;
+      p.lineClicks += 1;
+      const ref = customRef || genRefCode();
+      const now = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      leadLogs.unshift({
+        ref,
+        time: `วันนี้ ${now}`,
+        code: p.code,
+        action: 'กดทัก LINE',
+        rent: p.price,
+        status: 'รอนายหน้าตอบ'
+      });
+      showToast(
+        `จำลองส่งแชท LINE สำเร็จ (${ref})`,
+        `บันทึกสถิติห้อง ${p.code} เข้าหลังบ้านนายหน้าแล้ว ลองสลับไปแท็บ "หลังบ้านนายหน้า" เพื่อดูรายการได้ครับ`
+      );
+      if (currentView === 'admin') renderAdmin();
+    }
+
+    // ==================== LEAD FORM MODAL ====================
+    function openLeadModal() {
+      document.getElementById('leadModal').classList.remove('hidden');
+    }
+
+    function closeLeadModal() {
+      document.getElementById('leadModal').classList.add('hidden');
+    }
+
+    function handleSubmitLead(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const ref = genRefCode();
+      const now = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      leadLogs.unshift({
+        ref,
+        time: `วันนี้ ${now}`,
+        code: fd.get('requestType'),
+        action: `ฟอร์ม: ${fd.get('name')} (${fd.get('contact')})`,
+        rent: 0,
+        status: 'ลูกค้าใหม่'
+      });
+      e.target.reset();
+      closeLeadModal();
+      showToast(
+        `ส่งคำขอสำเร็จ! รหัส ${ref}`,
+        'บันทึกเข้า Lead Log ในแท็บ "หลังบ้านนายหน้า" เรียบร้อยแล้ว'
+      );
+      if (currentView === 'admin') renderAdmin();
+    }
+
+    // ==================== ADMIN RENDER ====================
+    function toggleAddForm() {
+      document.getElementById('addPropertyBox').classList.toggle('hidden');
+    }
+
+    function handleAddProperty(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const palettes = [['#2563eb', '#60a5fa'], ['#059669', '#34d399'], ['#7c3aed', '#a78bfa'], ['#0891b2', '#22d3ee']];
+      const newItem = {
+        id: Date.now(),
+        code: fd.get('code').toUpperCase(),
+        title: fd.get('title'),
+        zone: fd.get('zone'),
+        type: fd.get('type'),
+        status: 'AVAILABLE',
+        price: Number(fd.get('price')),
+        depositMonths: 2,
+        advanceMonths: 1,
+        waterRate: 'ตามนิติบุคคล',
+        electricRate: 'ตามมิเตอร์การไฟฟ้า',
+        bedrooms: 1,
+        bathrooms: 1,
+        area: Number(fd.get('area') || 28),
+        floor: 5,
+        distance: fd.get('distance') || 'โซนรังสิต',
+        petFriendly: fd.get('pet') === 'on',
+        availableFrom: 'ว่างพร้อมเข้าอยู่ทันที',
+        amenities: ['แอร์', 'เฟอร์นิเจอร์ครบ', 'ที่จอดรถ'],
+        description: 'รายการใหม่ที่เพิ่มจากหน้าหลังบ้านนายหน้า (Demo)',
+        views: 1,
+        lineClicks: 0,
+        palette: palettes[properties.length % palettes.length]
+      };
+      properties.unshift(newItem);
+      e.target.reset();
+      toggleAddForm();
+      renderZoneTabs();
+      renderAdmin();
+      showToast('เพิ่มประกาศสำเร็จ', `ห้อง ${newItem.code} ขึ้นหน้าเว็บฝั่งลูกค้าแล้ว`);
+    }
+
+    function changeStatus(id, newStatus) {
+      const p = properties.find(x => x.id === id);
+      if (!p) return;
+      p.status = newStatus;
+      renderAdmin();
+      showToast(`อัปเดตสถานะ ${p.code}`, `เปลี่ยนเป็น "${STATUS_META[newStatus].label}" เรียบร้อย`);
+    }
+
+    function renderAdmin() {
+      const total = properties.length;
+      const avail = properties.filter(p => p.status === 'AVAILABLE').length;
+      const totalClicks = properties.reduce((s, p) => s + p.lineClicks, 0);
+      const closedRevShare = leadLogs
+        .filter(l => l.status.includes('ปิดเคส'))
+        .reduce((s, l) => s + Math.round(l.rent * 0.2), 0);
+
+      document.getElementById('adminKpis').innerHTML = `
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 shadow-sm">
+          <div class="text-xs text-[var(--muted-foreground)]">ทรัพย์ทั้งหมด</div>
+          <div class="text-2xl font-bold mt-1 tabular-nums">${total}</div>
+        </div>
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 shadow-sm">
+          <div class="text-xs text-[var(--muted-foreground)]">พร้อมเข้าอยู่</div>
+          <div class="text-2xl font-bold mt-1 text-emerald-600 tabular-nums">${avail}</div>
+        </div>
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 shadow-sm">
+          <div class="text-xs text-[var(--muted-foreground)]">ยอดกดทัก LINE รวม</div>
+          <div class="text-2xl font-bold mt-1 text-[var(--primary)] tabular-nums">${totalClicks}</div>
+        </div>
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 shadow-sm">
+          <div class="text-xs text-[var(--muted-foreground)]">ส่วนแบ่งตัวอย่าง (20%)</div>
+          <div class="text-2xl font-bold mt-1 tabular-nums">${formatMoney(closedRevShare)} ฿</div>
+        </div>
+      `;
+
+      document.getElementById('adminTableBody').innerHTML = properties.map(p => `
+        <tr class="hover:bg-[var(--background)]/70">
+          <td class="px-4 py-3 font-mono font-semibold whitespace-nowrap">${p.code}</td>
+          <td class="px-4 py-3 min-w-[200px]">
+            <div class="font-medium">${p.title}</div>
+            <div class="text-[var(--muted-foreground)]">${TYPE_LABELS[p.type]} • เข้าดู ${p.views} ครั้ง</div>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">${ZONE_LABELS[p.zone]}</td>
+          <td class="px-4 py-3 whitespace-nowrap tabular-nums font-medium">${formatMoney(p.price)} ฿</td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <select onchange="changeStatus(${p.id}, this.value)"
+              class="px-2.5 py-1 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+              <option value="AVAILABLE" ${p.status === 'AVAILABLE' ? 'selected' : ''}>พร้อมเข้าอยู่</option>
+              <option value="RESERVED" ${p.status === 'RESERVED' ? 'selected' : ''}>ติดจอง</option>
+              <option value="RENTED" ${p.status === 'RENTED' ? 'selected' : ''}>ปล่อยเช่าแล้ว</option>
+            </select>
+          </td>
+          <td class="px-4 py-3 text-right font-semibold tabular-nums">${p.lineClicks}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('leadLogList').innerHTML = leadLogs.map(l => `
+        <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-mono font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${l.ref}</span>
+            <div class="min-w-0">
+              <div class="font-medium truncate">${l.code} — ${l.action}</div>
+              <div class="text-[var(--muted-foreground)]">${l.time}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${l.rent > 0 && l.status.includes('ปิดเคส') ? `<span class="font-semibold text-emerald-600">ส่วนแบ่ง ~${formatMoney(Math.round(l.rent * 0.2))} ฿</span>` : ''}
+            <span class="px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">${l.status}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Init
+    renderZoneTabs();
+    renderProperties();
+  </script>
+</body>
+</html>
